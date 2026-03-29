@@ -3,157 +3,238 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Notes</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<title>Notes — AD</title>
+
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #f2f7f6;
-    --bg2: #ffffff;
-    --border: #cce0dc;
-    --border2: #99c8c0;
-    --teal: #2a9d8f;
-    --teal-light: #e0f2ef;
-    --teal-dark: #1e7268;
-    --text: #162624;
-    --text2: #5a7a76;
-    --text3: #a0bcb8;
-    --red: #e05c5c;
-    --radius: 12px;
-    --radius-sm: 8px;
-  }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Mono', 'Courier New', monospace;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 36px 16px 90px;
-  }
-  .app { width: 100%; max-width: 520px; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4f9;
+  --surface:#ffffff;
+  --surface2:#f7f9fc;
+  --blue:#1a56db;
+  --blue-dark:#1340b0;
+  --blue-light:#e8effd;
+  --blue-mid:#4f81e8;
+  --border:#d6e0f0;
+  --border2:#a8bfe0;
+  --text:#0d1f3c;
+  --text2:#4a6080;
+  --text3:#9ab0cc;
+  --red:#dc2626;
+  --red-light:#fef2f2;
+  --accent:#f59e0b;
+  --r:10px;
+  --r-sm:7px;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:28px 16px 88px;
+}
+.app{width:100%;max-width:540px;}
 
-  .header { margin-bottom: 28px; }
-  .header-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
-  .logo { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.35em; color: var(--text3); text-transform: uppercase; }
-  .clock { font-size: 11px; color: var(--text3); }
-  .headline { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--teal-dark); letter-spacing: -0.02em; }
+/* Header */
+.header{margin-bottom:24px;}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.brand{display:flex;align-items:center;gap:8px;}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);}
+.brand-name{font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--text3);text-transform:uppercase;}
+.clock{font-family:'SF Mono','Menlo','Monaco',monospace;font-size:11px;color:var(--text3);}
+.headline-row{display:flex;align-items:baseline;gap:12px;}
+.headline-num{font-size:40px;font-weight:600;color:var(--blue);letter-spacing:-0.03em;line-height:1;}
+.headline-label{font-size:15px;color:var(--text2);font-weight:400;}
 
-  .tabs { display: flex; gap: 6px; margin-bottom: 20px; }
-  .tab {
-    flex: 1; padding: 9px 4px; border-radius: var(--radius-sm);
-    border: 1.5px solid var(--border); background: var(--bg2);
-    cursor: pointer; font-size: 12px; font-family: 'DM Mono', monospace;
-    color: var(--text2); transition: all 0.15s; text-align: center;
-  }
-  .tab:hover { border-color: var(--border2); color: var(--teal); }
-  .tab.active { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 500; }
-  .tab-count { font-size: 10px; opacity: 0.7; margin-left: 3px; }
+/* Stats bar */
+.stats-bar{display:flex;gap:6px;margin-bottom:18px;}
+.stat-pill{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:4px 12px;
+  font-size:11px;color:var(--text2);font-weight:500;
+  display:flex;align-items:center;gap:5px;
+}
+.stat-pill .dot{width:6px;height:6px;border-radius:50%;}
+.dot-ops{background:#3b82f6;}
+.dot-strat{background:#8b5cf6;}
+.dot-clients{background:#10b981;}
+.dot-ideas{background:#f59e0b;}
 
-  .input-block {
-    background: var(--bg2); border: 1.5px solid var(--border);
-    border-radius: var(--radius); padding: 14px; margin-bottom: 16px;
-    box-shadow: 0 2px 8px rgba(42,157,143,0.06);
-  }
-  .input-main { display: flex; gap: 8px; }
-  .main-input {
-    flex: 1; background: none; border: none; outline: none;
-    font-family: 'DM Mono', monospace; font-size: 14px;
-    color: var(--text); caret-color: var(--teal);
-  }
-  .main-input::placeholder { color: var(--text3); }
-  .add-btn {
-    background: var(--teal); border: none; border-radius: var(--radius-sm);
-    padding: 7px 16px; cursor: pointer; font-size: 20px; font-weight: 700;
-    color: #fff; transition: background 0.15s; line-height: 1;
-  }
-  .add-btn:hover { background: var(--teal-dark); }
+/* Tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px;}
+.tab{
+  padding:8px 4px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--surface);
+  cursor:pointer;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;font-weight:500;
+  color:var(--text2);transition:all 0.15s;text-align:center;
+}
+.tab:hover{border-color:var(--blue-mid);color:var(--blue);}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(26,86,219,0.25);}
+.tab-count{font-size:10px;opacity:0.75;margin-left:2px;}
 
-  .list { display: flex; flex-direction: column; gap: 4px; }
-  .item {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding: 11px 14px; border-radius: var(--radius-sm);
-    background: var(--bg2); border: 1.5px solid var(--border);
-    transition: border-color 0.15s;
-  }
-  .item:hover { border-color: var(--border2); }
-  .item:hover .item-del { opacity: 1; }
-  .item.urgent { border-left: 3px solid var(--red); }
+/* Input */
+.input-block{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:12px 14px;margin-bottom:14px;
+  box-shadow:0 1px 4px rgba(26,86,219,0.06);
+  display:flex;align-items:center;gap:10px;
+}
+.input-block:focus-within{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(26,86,219,0.1);}
+.main-input{
+  flex:1;background:none;border:none;outline:none;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;font-size:14px;
+  color:var(--text);caret-color:var(--blue);
+}
+.main-input::placeholder{color:var(--text3);}
+.add-btn{
+  background:var(--blue);border:none;border-radius:var(--r-sm);
+  width:32px;height:32px;cursor:pointer;font-size:20px;font-weight:400;
+  color:#fff;transition:background 0.15s;line-height:1;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.add-btn:hover{background:var(--blue-dark);}
 
-  .cb {
-    width: 18px; height: 18px; min-width: 18px; margin-top: 2px;
-    border: 1.5px solid var(--border2); border-radius: 5px;
-    background: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    transition: all 0.15s; padding: 0;
-  }
-  .cb:hover { border-color: var(--teal); background: var(--teal-light); }
-  .cb.done { background: var(--teal); border-color: var(--teal); }
+/* List */
+.list{display:flex;flex-direction:column;gap:3px;}
+.item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 14px;border-radius:var(--r-sm);
+  background:var(--surface);border:1px solid var(--border);
+  transition:all 0.12s;
+}
+.item:hover{border-color:var(--border2);box-shadow:0 1px 4px rgba(26,86,219,0.07);}
+.item:hover .item-del{opacity:1;}
+.item.urgent{border-left:3px solid var(--red);background:var(--red-light);}
 
-  .item-body { flex: 1; min-width: 0; }
-  .item-text { font-size: 14px; line-height: 1.5; color: var(--text); word-break: break-word; }
-  .item-text.done { color: var(--text3); text-decoration: line-through; }
-  .item-meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
-  .item-ts { font-size: 10px; color: var(--text3); }
-  .urgent-btn {
-    background: none; border: 1px solid var(--border);
-    border-radius: 4px; padding: 1px 7px; cursor: pointer;
-    font-size: 10px; font-family: 'DM Mono', monospace;
-    color: var(--text3); transition: all 0.15s;
-  }
-  .urgent-btn:hover, .urgent-btn.on { border-color: var(--red); color: var(--red); }
-  .item-del {
-    background: none; border: none; cursor: pointer;
-    font-size: 16px; color: var(--text3); opacity: 0; padding: 0 2px;
-    transition: opacity 0.15s; line-height: 1; margin-top: 1px;
-  }
-  .item-del:hover { color: var(--red); }
+.cb{
+  width:17px;height:17px;min-width:17px;margin-top:2px;
+  border:1.5px solid var(--border2);border-radius:4px;
+  background:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.12s;padding:0;
+}
+.cb:hover{border-color:var(--blue);background:var(--blue-light);}
+.cb.done{background:var(--blue);border-color:var(--blue);}
 
-  .section-sep { font-size: 10px; color: var(--text3); letter-spacing: 0.2em; text-transform: uppercase; padding: 14px 4px 6px; }
-  .empty { text-align: center; padding: 40px 0; font-size: 13px; color: var(--text3); }
+.item-body{flex:1;min-width:0;}
+.item-text{font-size:13.5px;line-height:1.5;color:var(--text);word-break:break-word;font-weight:400;}
+.item-text.done{color:var(--text3);text-decoration:line-through;}
+.item-meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;}
+.item-ts{font-family:'SF Mono','Menlo','Monaco',monospace;font-size:10px;color:var(--text3);}
+.urgent-btn{
+  background:none;border:1px solid var(--border);
+  border-radius:3px;padding:0 6px;cursor:pointer;
+  font-size:10px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;font-weight:500;
+  color:var(--text3);transition:all 0.12s;line-height:18px;
+}
+.urgent-btn:hover,.urgent-btn.on{border-color:var(--red);color:var(--red);background:var(--red-light);}
+.item-del{
+  background:none;border:none;cursor:pointer;
+  font-size:15px;color:var(--text3);opacity:0;padding:0 2px;
+  transition:opacity 0.12s;line-height:1;margin-top:1px;
+}
+.item-del:hover{color:var(--red);}
 
-  .bottom-bar {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    padding: 12px 16px 16px; background: var(--bg);
-    border-top: 1.5px solid var(--border);
-    display: flex; justify-content: center; gap: 8px;
-  }
-  .bottom-btn {
-    background: var(--bg2); border: 1.5px solid var(--border2);
-    border-radius: var(--radius-sm); padding: 9px 22px;
-    cursor: pointer; font-size: 12px; font-family: 'DM Mono', monospace;
-    color: var(--teal); transition: all 0.18s;
-  }
-  .bottom-btn:hover { background: var(--teal-light); border-color: var(--teal); }
-  .bottom-btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
-  .bottom-btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+.section-sep{
+  font-size:10px;font-weight:600;color:var(--text3);
+  letter-spacing:0.15em;text-transform:uppercase;
+  padding:14px 4px 6px;display:flex;align-items:center;gap:8px;
+}
+.section-sep::after{content:'';flex:1;height:1px;background:var(--border);}
+.empty{text-align:center;padding:48px 0;font-size:13px;color:var(--text3);}
 
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+/* Bottom */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:10px 16px 14px;
+  background:rgba(240,244,249,0.92);
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:center;gap:6px;
+}
+.bottom-btn{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--r-sm);padding:8px 18px;
+  cursor:pointer;font-size:12px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;font-weight:500;
+  color:var(--blue);transition:all 0.15s;
+}
+.bottom-btn:hover{background:var(--blue-light);border-color:var(--blue);}
+.bottom-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 6px rgba(26,86,219,0.2);}
+.bottom-btn.primary:hover{background:var(--blue-dark);}
+
+/* Import overlay */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(13,31,60,0.45);
+  backdrop-filter:blur(4px);
+  z-index:100;align-items:center;justify-content:center;
+}
+.overlay-box{
+  background:var(--surface);border-radius:14px;
+  padding:24px;width:90%;max-width:460px;
+  box-shadow:0 12px 40px rgba(13,31,60,0.2);
+}
+.overlay-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.overlay-sub{font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6;}
+.overlay-textarea{
+  width:100%;height:150px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:10px;
+  font-family:'SF Mono','Menlo','Monaco',monospace;font-size:12px;
+  color:var(--text);outline:none;resize:none;
+}
+.overlay-textarea:focus{border-color:var(--blue-mid);}
+.overlay-error{font-size:11px;color:var(--red);margin-top:6px;display:none;}
+.overlay-btns{display:flex;gap:8px;margin-top:14px;}
+.overlay-ok{
+  flex:1;background:var(--blue);border:none;border-radius:var(--r-sm);
+  padding:10px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  font-size:13px;font-weight:500;cursor:pointer;
+}
+.overlay-cancel{
+  background:none;border:1px solid var(--border2);border-radius:var(--r-sm);
+  padding:10px 16px;color:var(--text2);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  font-size:13px;cursor:pointer;
+}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="header">
     <div class="header-top">
-      <span class="logo">Quick Notes</span>
+      <div class="brand"><div class="brand-dot"></div><span class="brand-name">Workspace</span></div>
       <span class="clock" id="clock"></span>
     </div>
-    <div class="headline" id="headline">Загрузка...</div>
+    <div class="headline-row">
+      <span class="headline-num" id="h-num">—</span>
+      <span class="headline-label" id="h-label">задач открыто</span>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-pill"><div class="dot dot-ops"></div><span id="sp-ops">Операт. 0</span></div>
+    <div class="stat-pill"><div class="dot dot-strat"></div><span id="sp-strat">Стратег. 0</span></div>
+    <div class="stat-pill"><div class="dot dot-clients"></div><span id="sp-clients">Клиенты 0</span></div>
+    <div class="stat-pill"><div class="dot dot-ideas"></div><span id="sp-ideas">Мысли 0</span></div>
   </div>
 
   <div class="tabs">
     <button class="tab active" onclick="switchTab('ops',this)">Операт.<span class="tab-count" id="tc-ops"></span></button>
     <button class="tab" onclick="switchTab('strat',this)">Стратег.<span class="tab-count" id="tc-strat"></span></button>
     <button class="tab" onclick="switchTab('clients',this)">Клиенты<span class="tab-count" id="tc-clients"></span></button>
+    <button class="tab" onclick="switchTab('ideas',this)">Мысли<span class="tab-count" id="tc-ideas"></span></button>
   </div>
 
   <div class="input-block">
-    <div class="input-main">
-      <input class="main-input" id="inp" placeholder="Новая запись... (Enter)" autocomplete="off" autofocus />
-      <button class="add-btn" onclick="addItem()">+</button>
-    </div>
+    <input class="main-input" id="inp" placeholder="Новая запись... (Enter)" autocomplete="off" autofocus />
+    <button class="add-btn" onclick="addItem()">+</button>
   </div>
 
   <div class="list" id="list"></div>
@@ -165,31 +246,30 @@
   <button class="bottom-btn" onclick="exportAll()">⬇ JSON</button>
 </div>
 
-<div id="import-overlay" style="display:none;position:fixed;inset:0;background:rgba(22,38,36,0.5);z-index:100;align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:16px;padding:24px;width:90%;max-width:460px;box-shadow:0 8px 32px rgba(42,157,143,0.15);">
-    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#1e7268;margin-bottom:8px;">Импорт от Claude</div>
-    <div style="font-size:12px;color:#5a7a76;margin-bottom:12px;line-height:1.6;">Вставь сюда JSON который дал Claude → нажми Загрузить</div>
-    <textarea id="import-area" style="width:100%;height:160px;background:#f2f7f6;border:1.5px solid #cce0dc;border-radius:8px;padding:10px;font-family:'DM Mono',monospace;font-size:12px;color:#162624;outline:none;resize:none;" placeholder='{"ops":[...],"strat":[...],"clients":[]}'></textarea>
-    <div id="import-error" style="font-size:11px;color:#e05c5c;margin-top:6px;display:none;">Ошибка формата — проверь JSON</div>
-    <div style="display:flex;gap:8px;margin-top:14px;">
-      <button onclick="doImport()" style="flex:1;background:#2a9d8f;border:none;border-radius:8px;padding:10px;color:#fff;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;">Загрузить</button>
-      <button onclick="hideImport()" style="background:none;border:1.5px solid #cce0dc;border-radius:8px;padding:10px 16px;color:#5a7a76;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;">Отмена</button>
+<div class="overlay" id="import-overlay">
+  <div class="overlay-box">
+    <div class="overlay-title">Импорт от Claude</div>
+    <div class="overlay-sub">Вставь JSON который дал Claude → нажми Загрузить</div>
+    <textarea class="overlay-textarea" id="import-area" placeholder='{"ops":[...],"strat":[...],"clients":[],"ideas":[]}'></textarea>
+    <div class="overlay-error" id="import-error">Ошибка формата — проверь JSON</div>
+    <div class="overlay-btns">
+      <button class="overlay-ok" onclick="doImport()">Загрузить</button>
+      <button class="overlay-cancel" onclick="hideImport()">Отмена</button>
     </div>
   </div>
 </div>
 
 <script>
-const TABS = ['ops','strat','clients'];
-const LABELS = {ops:'Оперативные',strat:'Стратегические',clients:'Клиенты'};
+const TABS = ['ops','strat','clients','ideas'];
+const LABELS = {ops:'Оперативные',strat:'Стратегические',clients:'Клиенты',ideas:'Мысли'};
 let cur = 'ops';
-let data = {ops:[],strat:[],clients:[]};
+let data = {ops:[],strat:[],clients:[],ideas:[]};
 
 function load() {
   TABS.forEach(k => {
     try { const v = localStorage.getItem('qn-'+k); if (v) data[k] = JSON.parse(v); } catch(e){}
   });
-  render();
-  updateClock();
+  render(); updateClock();
   setInterval(updateClock, 15000);
 }
 
@@ -212,10 +292,7 @@ function addItem() {
   const text = inp.value.trim();
   if (!text) return;
   data[cur].unshift({id: Date.now(), text, done: false, ts: ts(), urgent: false});
-  inp.value = '';
-  save(cur);
-  render();
-  inp.focus();
+  inp.value = ''; save(cur); render(); inp.focus();
 }
 
 function toggle(id) {
@@ -237,10 +314,13 @@ function updateClock() {
   const now = new Date();
   document.getElementById('clock').textContent = now.toLocaleString('ru-RU',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   const openCount = TABS.reduce((s,k) => s + data[k].filter(i=>!i.done).length, 0);
-  document.getElementById('headline').textContent = openCount === 0 ? 'Всё готово' : openCount + ' задач открыто';
+  document.getElementById('h-num').textContent = openCount;
+  document.getElementById('h-label').textContent = openCount === 0 ? 'всё готово' : 'задач открыто';
   TABS.forEach(k => {
     const n = data[k].filter(i=>!i.done).length;
     document.getElementById('tc-'+k).textContent = n ? ' '+n : '';
+    const labels = {ops:'Операт.',strat:'Стратег.',clients:'Клиенты',ideas:'Мысли'};
+    document.getElementById('sp-'+k).textContent = labels[k] + ' ' + n;
   });
 }
 
@@ -254,7 +334,7 @@ function render() {
   } else {
     open.forEach(i => { html += itemHtml(i); });
     if (done.length > 0) {
-      html += `<div class="section-sep">Готово (${done.length})</div>`;
+      html += `<div class="section-sep">Готово ${done.length}</div>`;
       done.forEach(i => { html += itemHtml(i); });
     }
   }
@@ -264,7 +344,7 @@ function render() {
 
 function itemHtml(i) {
   const check = i.done
-    ? `<button class="cb done" onclick="toggle(${i.id})"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></button>`
+    ? `<button class="cb done" onclick="toggle(${i.id})"><svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3.2 6L8 1" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
     : `<button class="cb" onclick="toggle(${i.id})"></button>`;
   const urgentClass = i.urgent ? ' urgent' : '';
   const urgentBtn = !i.done
@@ -273,7 +353,7 @@ function itemHtml(i) {
   return `<div class="item${urgentClass}" id="item-${i.id}">
     ${check}
     <div class="item-body">
-      <div class="item-text${i.done?' done':''}" ondblclick="startEdit(${i.id})" style="cursor:text" title="Двойной клик — редактировать">${escHtml(i.text)}</div>
+      <div class="item-text${i.done?' done':''}" ondblclick="startEdit(${i.id})" title="Двойной клик — редактировать">${escHtml(i.text)}</div>
       <div class="item-meta">
         <span class="item-ts">${i.ts}</span>
         ${urgentBtn}
@@ -285,6 +365,40 @@ function itemHtml(i) {
 
 function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function startEdit(id) {
+  const item = data[cur].find(i => i.id === id);
+  if (!item || item.done) return;
+  const el = document.querySelector(`#item-${id} .item-text`);
+  if (!el) return;
+  const original = item.text;
+  el.contentEditable = 'true';
+  el.style.outline = '2px solid var(--blue)';
+  el.style.borderRadius = '4px';
+  el.style.padding = '1px 4px';
+  el.focus();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  range.collapse(false);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  function finish() {
+    el.contentEditable = 'false';
+    el.style.outline = '';
+    el.style.padding = '';
+    const newText = el.textContent.trim();
+    if (newText && newText !== original) {
+      data[cur] = data[cur].map(i => i.id === id ? {...i, text: newText} : i);
+      save(cur); render();
+    } else { el.textContent = original; }
+  }
+  el.addEventListener('blur', finish, {once: true});
+  el.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+    if (e.key === 'Escape') { el.textContent = original; el.blur(); }
+  });
 }
 
 function buildText() {
@@ -306,8 +420,7 @@ function buildText() {
 function openClaude() {
   const text = buildText();
   if (!text) { alert('Список пустой — добавь хоть одну заметку'); return; }
-  const url = 'https://claude.ai/project/019d3870-7b05-723a-934c-b48d1a66e707?q=' + encodeURIComponent(text);
-  window.open(url, '_blank');
+  window.open('https://claude.ai/project/019d3870-7b05-723a-934c-b48d1a66e707?q=' + encodeURIComponent(text), '_blank');
 }
 
 function showImport() {
@@ -334,7 +447,7 @@ function doImport() {
               id: Date.now() + added * 1000 + Math.floor(Math.random() * 999),
               text: item.text,
               done: item.done || false,
-              ts: item.ts || new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
+              ts: item.ts || ts(),
               urgent: item.urgent || false
             });
             added++;
@@ -343,8 +456,7 @@ function doImport() {
         save(k);
       }
     });
-    hideImport();
-    render();
+    hideImport(); render();
   } catch(e) {
     document.getElementById('import-error').style.display = 'block';
   }
@@ -361,46 +473,6 @@ function exportAll() {
 document.getElementById('inp').addEventListener('keydown', e => {
   if (e.key === 'Enter') addItem();
 });
-
-
-function startEdit(id) {
-  const item = data[cur].find(i => i.id === id);
-  if (!item || item.done) return;
-  const el = document.querySelector(`#item-${id} .item-text`);
-  if (!el) return;
-  const original = item.text;
-  el.contentEditable = 'true';
-  el.style.outline = '1.5px solid var(--teal)';
-  el.style.borderRadius = '4px';
-  el.style.padding = '2px 4px';
-  el.focus();
-  // place cursor at end
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  range.collapse(false);
-  const sel = window.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
-
-  function finish() {
-    el.contentEditable = 'false';
-    el.style.outline = '';
-    el.style.padding = '';
-    const newText = el.textContent.trim();
-    if (newText && newText !== original) {
-      data[cur] = data[cur].map(i => i.id === id ? {...i, text: newText} : i);
-      save(cur);
-      render();
-    } else {
-      el.textContent = original;
-    }
-  }
-  el.addEventListener('blur', finish, {once: true});
-  el.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
-    if (e.key === 'Escape') { el.textContent = original; el.blur(); }
-  });
-}
 
 load();
 </script>

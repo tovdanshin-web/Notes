@@ -270,10 +270,10 @@ function itemHtml(i) {
   const urgentBtn = !i.done
     ? `<button class="urgent-btn${i.urgent?' on':''}" onclick="toggleUrgent(${i.id})">${i.urgent?'! срочно':'срочно?'}</button>`
     : '';
-  return `<div class="item${urgentClass}">
+  return `<div class="item${urgentClass}" id="item-${i.id}">
     ${check}
     <div class="item-body">
-      <div class="item-text${i.done?' done':''}">${escHtml(i.text)}</div>
+      <div class="item-text${i.done?' done':''}" ondblclick="startEdit(${i.id})" style="cursor:text" title="Двойной клик — редактировать">${escHtml(i.text)}</div>
       <div class="item-meta">
         <span class="item-ts">${i.ts}</span>
         ${urgentBtn}
@@ -361,6 +361,46 @@ function exportAll() {
 document.getElementById('inp').addEventListener('keydown', e => {
   if (e.key === 'Enter') addItem();
 });
+
+
+function startEdit(id) {
+  const item = data[cur].find(i => i.id === id);
+  if (!item || item.done) return;
+  const el = document.querySelector(`#item-${id} .item-text`);
+  if (!el) return;
+  const original = item.text;
+  el.contentEditable = 'true';
+  el.style.outline = '1.5px solid var(--teal)';
+  el.style.borderRadius = '4px';
+  el.style.padding = '2px 4px';
+  el.focus();
+  // place cursor at end
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  range.collapse(false);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  function finish() {
+    el.contentEditable = 'false';
+    el.style.outline = '';
+    el.style.padding = '';
+    const newText = el.textContent.trim();
+    if (newText && newText !== original) {
+      data[cur] = data[cur].map(i => i.id === id ? {...i, text: newText} : i);
+      save(cur);
+      render();
+    } else {
+      el.textContent = original;
+    }
+  }
+  el.addEventListener('blur', finish, {once: true});
+  el.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+    if (e.key === 'Escape') { el.textContent = original; el.blur(); }
+  });
+}
 
 load();
 </script>

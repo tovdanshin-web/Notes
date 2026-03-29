@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f2f7f6;
+    --bg2: #ffffff;
+    --border: #cce0dc;
+    --border2: #99c8c0;
+    --teal: #2a9d8f;
+    --teal-light: #e0f2ef;
+    --teal-dark: #1e7268;
+    --text: #162624;
+    --text2: #5a7a76;
+    --text3: #a0bcb8;
+    --red: #e05c5c;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 16px 90px;
+  }
+  .app { width: 100%; max-width: 520px; }
+
+  .header { margin-bottom: 28px; }
+  .header-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .logo { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.35em; color: var(--text3); text-transform: uppercase; }
+  .clock { font-size: 11px; color: var(--text3); }
+  .headline { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--teal-dark); letter-spacing: -0.02em; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+  .tab {
+    flex: 1; padding: 9px 4px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--bg2);
+    cursor: pointer; font-size: 12px; font-family: 'DM Mono', monospace;
+    color: var(--text2); transition: all 0.15s; text-align: center;
+  }
+  .tab:hover { border-color: var(--border2); color: var(--teal); }
+  .tab.active { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 500; }
+  .tab-count { font-size: 10px; opacity: 0.7; margin-left: 3px; }
+
+  .input-block {
+    background: var(--bg2); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(42,157,143,0.06);
+  }
+  .input-main { display: flex; gap: 8px; }
+  .main-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    color: var(--text); caret-color: var(--teal);
+  }
+  .main-input::placeholder { color: var(--text3); }
+  .add-btn {
+    background: var(--teal); border: none; border-radius: var(--radius-sm);
+    padding: 7px 16px; cursor: pointer; font-size: 20px; font-weight: 700;
+    color: #fff; transition: background 0.15s; line-height: 1;
+  }
+  .add-btn:hover { background: var(--teal-dark); }
+
+  .list { display: flex; flex-direction: column; gap: 4px; }
+  .item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 14px; border-radius: var(--radius-sm);
+    background: var(--bg2); border: 1.5px solid var(--border);
+    transition: border-color 0.15s;
+  }
+  .item:hover { border-color: var(--border2); }
+  .item:hover .item-del { opacity: 1; }
+  .item.urgent { border-left: 3px solid var(--red); }
+
+  .cb {
+    width: 18px; height: 18px; min-width: 18px; margin-top: 2px;
+    border: 1.5px solid var(--border2); border-radius: 5px;
+    background: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; padding: 0;
+  }
+  .cb:hover { border-color: var(--teal); background: var(--teal-light); }
+  .cb.done { background: var(--teal); border-color: var(--teal); }
+
+  .item-body { flex: 1; min-width: 0; }
+  .item-text { font-size: 14px; line-height: 1.5; color: var(--text); word-break: break-word; }
+  .item-text.done { color: var(--text3); text-decoration: line-through; }
+  .item-meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+  .item-ts { font-size: 10px; color: var(--text3); }
+  .urgent-btn {
+    background: none; border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 7px; cursor: pointer;
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    color: var(--text3); transition: all 0.15s;
+  }
+  .urgent-btn:hover, .urgent-btn.on { border-color: var(--red); color: var(--red); }
+  .item-del {
+    background: none; border: none; cursor: pointer;
+    font-size: 16px; color: var(--text3); opacity: 0; padding: 0 2px;
+    transition: opacity 0.15s; line-height: 1; margin-top: 1px;
+  }
+  .item-del:hover { color: var(--red); }
+
+  .section-sep { font-size: 10px; color: var(--text3); letter-spacing: 0.2em; text-transform: uppercase; padding: 14px 4px 6px; }
+  .empty { text-align: center; padding: 40px 0; font-size: 13px; color: var(--text3); }
+
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    padding: 12px 16px 16px; background: var(--bg);
+    border-top: 1.5px solid var(--border);
+    display: flex; justify-content: center; gap: 8px;
+  }
+  .bottom-btn {
+    background: var(--bg2); border: 1.5px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 9px 22px;
+    cursor: pointer; font-size: 12px; font-family: 'DM Mono', monospace;
+    color: var(--teal); transition: all 0.18s;
+  }
+  .bottom-btn:hover { background: var(--teal-light); border-color: var(--teal); }
+  .bottom-btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .bottom-btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <span class="logo">Quick Notes</span>
+      <span class="clock" id="clock"></span>
+    </div>
+    <div class="headline" id="headline">Загрузка...</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('ops',this)">Операт.<span class="tab-count" id="tc-ops"></span></button>
+    <button class="tab" onclick="switchTab('strat',this)">Стратег.<span class="tab-count" id="tc-strat"></span></button>
+    <button class="tab" onclick="switchTab('clients',this)">Клиенты<span class="tab-count" id="tc-clients"></span></button>
+  </div>
+
+  <div class="input-block">
+    <div class="input-main">
+      <input class="main-input" id="inp" placeholder="Новая запись... (Enter)" autocomplete="off" autofocus />
+      <button class="add-btn" onclick="addItem()">+</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<div class="bottom-bar">
+  <button class="bottom-btn primary" onclick="openClaude()">↗ Обсудить с Claude</button>
+  <button class="bottom-btn" onclick="showImport()">⬆ Импорт</button>
+  <button class="bottom-btn" onclick="exportAll()">⬇ JSON</button>
+</div>
+
+<div id="import-overlay" style="display:none;position:fixed;inset:0;background:rgba(22,38,36,0.5);z-index:100;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:24px;width:90%;max-width:460px;box-shadow:0 8px 32px rgba(42,157,143,0.15);">
+    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#1e7268;margin-bottom:8px;">Импорт от Claude</div>
+    <div style="font-size:12px;color:#5a7a76;margin-bottom:12px;line-height:1.6;">Вставь сюда JSON который дал Claude → нажми Загрузить</div>
+    <textarea id="import-area" style="width:100%;height:160px;background:#f2f7f6;border:1.5px solid #cce0dc;border-radius:8px;padding:10px;font-family:'DM Mono',monospace;font-size:12px;color:#162624;outline:none;resize:none;" placeholder='{"ops":[...],"strat":[...],"clients":[]}'></textarea>
+    <div id="import-error" style="font-size:11px;color:#e05c5c;margin-top:6px;display:none;">Ошибка формата — проверь JSON</div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button onclick="doImport()" style="flex:1;background:#2a9d8f;border:none;border-radius:8px;padding:10px;color:#fff;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;">Загрузить</button>
+      <button onclick="hideImport()" style="background:none;border:1.5px solid #cce0dc;border-radius:8px;padding:10px 16px;color:#5a7a76;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TABS = ['ops','strat','clients'];
+const LABELS = {ops:'Оперативные',strat:'Стратегические',clients:'Клиенты'};
+let cur = 'ops';
+let data = {ops:[],strat:[],clients:[]};
+
+function load() {
+  TABS.forEach(k => {
+    try { const v = localStorage.getItem('qn-'+k); if (v) data[k] = JSON.parse(v); } catch(e){}
+  });
+  render();
+  updateClock();
+  setInterval(updateClock, 15000);
+}
+
+function save(k) { localStorage.setItem('qn-'+k, JSON.stringify(data[k])); }
+
+function switchTab(tab, el) {
+  cur = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+  document.getElementById('inp').focus();
+}
+
+function ts() {
+  return new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+
+function addItem() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  data[cur].unshift({id: Date.now(), text, done: false, ts: ts(), urgent: false});
+  inp.value = '';
+  save(cur);
+  render();
+  inp.focus();
+}
+
+function toggle(id) {
+  data[cur] = data[cur].map(i => i.id===id ? {...i,done:!i.done} : i);
+  save(cur); render();
+}
+
+function del(id) {
+  data[cur] = data[cur].filter(i => i.id!==id);
+  save(cur); render();
+}
+
+function toggleUrgent(id) {
+  data[cur] = data[cur].map(i => i.id===id ? {...i,urgent:!i.urgent} : i);
+  save(cur); render();
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleString('ru-RU',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const openCount = TABS.reduce((s,k) => s + data[k].filter(i=>!i.done).length, 0);
+  document.getElementById('headline').textContent = openCount === 0 ? 'Всё готово' : openCount + ' задач открыто';
+  TABS.forEach(k => {
+    const n = data[k].filter(i=>!i.done).length;
+    document.getElementById('tc-'+k).textContent = n ? ' '+n : '';
+  });
+}
+
+function render() {
+  const items = data[cur];
+  const open = items.filter(i=>!i.done);
+  const done = items.filter(i=>i.done);
+  let html = '';
+  if (items.length === 0) {
+    html = '<div class="empty">Пусто — добавь первую запись</div>';
+  } else {
+    open.forEach(i => { html += itemHtml(i); });
+    if (done.length > 0) {
+      html += `<div class="section-sep">Готово (${done.length})</div>`;
+      done.forEach(i => { html += itemHtml(i); });
+    }
+  }
+  document.getElementById('list').innerHTML = html;
+  updateClock();
+}
+
+function itemHtml(i) {
+  const check = i.done
+    ? `<button class="cb done" onclick="toggle(${i.id})"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></button>`
+    : `<button class="cb" onclick="toggle(${i.id})"></button>`;
+  const urgentClass = i.urgent ? ' urgent' : '';
+  const urgentBtn = !i.done
+    ? `<button class="urgent-btn${i.urgent?' on':''}" onclick="toggleUrgent(${i.id})">${i.urgent?'! срочно':'срочно?'}</button>`
+    : '';
+  return `<div class="item${urgentClass}">
+    ${check}
+    <div class="item-body">
+      <div class="item-text${i.done?' done':''}">${escHtml(i.text)}</div>
+      <div class="item-meta">
+        <span class="item-ts">${i.ts}</span>
+        ${urgentBtn}
+      </div>
+    </div>
+    <button class="item-del" onclick="del(${i.id})">×</button>
+  </div>`;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function buildText() {
+  let text = 'Вот мои текущие рабочие заметки, давай разберём их вместе:\n\n';
+  let hasContent = false;
+  TABS.forEach(k => {
+    const open = data[k].filter(i=>!i.done);
+    const done = data[k].filter(i=>i.done);
+    if (open.length === 0 && done.length === 0) return;
+    hasContent = true;
+    text += `## ${LABELS[k]}\n`;
+    open.forEach(i => { text += `[ ] ${i.text}${i.urgent?' [СРОЧНО]':''}  (${i.ts})\n`; });
+    if (done.length > 0) done.forEach(i => { text += `[x] ${i.text}  (${i.ts})\n`; });
+    text += '\n';
+  });
+  return hasContent ? text : null;
+}
+
+function openClaude() {
+  const text = buildText();
+  if (!text) { alert('Список пустой — добавь хоть одну заметку'); return; }
+  const url = 'https://claude.ai/project/019d3870-7b05-723a-934c-b48d1a66e707?q=' + encodeURIComponent(text);
+  window.open(url, '_blank');
+}
+
+function showImport() {
+  document.getElementById('import-overlay').style.display = 'flex';
+  document.getElementById('import-area').value = '';
+  document.getElementById('import-error').style.display = 'none';
+  setTimeout(() => document.getElementById('import-area').focus(), 100);
+}
+
+function hideImport() {
+  document.getElementById('import-overlay').style.display = 'none';
+}
+
+function doImport() {
+  const raw = document.getElementById('import-area').value.trim();
+  try {
+    const parsed = JSON.parse(raw);
+    let added = 0;
+    TABS.forEach(k => {
+      if (Array.isArray(parsed[k])) {
+        parsed[k].forEach(item => {
+          if (item.text) {
+            data[k].push({
+              id: Date.now() + added * 1000 + Math.floor(Math.random() * 999),
+              text: item.text,
+              done: item.done || false,
+              ts: item.ts || new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
+              urgent: item.urgent || false
+            });
+            added++;
+          }
+        });
+        save(k);
+      }
+    });
+    hideImport();
+    render();
+  } catch(e) {
+    document.getElementById('import-error').style.display = 'block';
+  }
+}
+
+function exportAll() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'notes-backup.json';
+  a.click();
+}
+
+document.getElementById('inp').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addItem();
+});
+
+load();
+</script>
+</body>
+</html>
